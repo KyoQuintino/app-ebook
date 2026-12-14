@@ -1,85 +1,70 @@
 # App Ebook — Ebook Profissional
 
-Aplicativo web responsivo para uma livraria digital, com catálogo de e-books, área do usuário e biblioteca.
+Aplicativo web responsivo para uma livraria digital, com catálogo, área do usuário, biblioteca e leitor de e-books.
 
 ## Tecnologias
 
 - React 19
 - TanStack Start e TanStack Router
-- Vite
-- Tailwind CSS
-- Base44 SDK (autenticação e serviços da plataforma)
-- Cloudflare Workers / Wrangler para o runtime de build
+- Vite e Tailwind CSS
+- Base44 SDK (dados, autenticação e serviços da plataforma)
+- Stripe (fluxo de pagamento implementado no código; requer chaves e configuração)
+- Visualizador de PDF no aplicativo
 
-## Funcionalidades presentes no código
+## Módulos no código
 
-- Interface responsiva com navegação inferior.
-- Catálogo inicial de e-books e componentes de capa.
-- Área autenticada, biblioteca e página de conta.
-- Fluxos de login, cadastro, recuperação de senha e MFA.
-- Componentes preparados para integração com serviços da plataforma.
+- Catálogo de e-books e páginas de detalhes.
+- Painel administrativo para cadastro e edição de e-books.
+- Biblioteca do usuário e fluxo de compra.
+- Leitor de PDF e registro de progresso de leitura.
+- Login, cadastro, recuperação de senha e MFA.
+- Integração de checkout e endpoint de webhook Stripe.
+- Entidades Base44 para e-books, arquivos, compras e progresso de leitura.
 
-> Observação: autenticação social, envio de SMS, pagamentos, entrega de arquivos PDF e progresso de leitura dependem de configuração e validação dos serviços correspondentes no ambiente Base44. A presença de dependências ou componentes no código não significa que essas integrações estejam ativas em produção.
+## Requisitos e execução local
 
-## Executar localmente
-
-Requer Node.js compatível com as versões do projeto e npm.
+Use uma versão de Node.js compatível com as dependências do projeto.
 
 ```bash
 npm ci
-```
-
-Para desenvolvimento com os serviços Base44:
-
-```bash
 npx base44 login
 npx base44 link
 npx base44 dev
 ```
 
-Build:
+Build e verificações:
 
 ```bash
 npm run build
-```
-
-Verificação estática:
-
-```bash
 npm run lint
 ```
 
-## Configuração
+## Configuração necessária
 
-O projeto usa o SDK e o runtime da Base44. Para executar fluxos que dependem da plataforma, conecte o projeto a um aplicativo Base44 autorizado e configure os provedores necessários no painel da plataforma.
+O projeto depende do ambiente Base44 para dados e autenticação. O checkout também depende da configuração das chaves e dos webhooks do Stripe. Configure os segredos nos painéis dos respectivos serviços; nunca adicione tokens, senhas, chaves privadas ou credenciais a arquivos versionados.
 
-Não coloque tokens, senhas, chaves privadas ou credenciais em arquivos versionados. Use os recursos de secrets do provedor de hospedagem. O arquivo `.env.example` pode documentar apenas nomes de variáveis, sem valores reais.
+A presença dos módulos no código não comprova que os provedores estejam configurados ou que o fluxo esteja validado em produção. Faça testes completos de login, permissões, checkout, confirmação de pagamento, acesso aos PDFs e progresso de leitura antes de liberar vendas reais.
 
 ## Estrutura
 
-- `src/routes/`: páginas e rotas.
-- `src/components/book/`: componentes de e-books.
-- `src/components/auth/`: telas e componentes de autenticação.
-- `src/components/ui/`: biblioteca de componentes de interface.
-- `src/data/`: dados de demonstração.
-- `base44/`: configuração e entidades da aplicação.
+- `src/routes/`: páginas e endpoints.
+- `src/components/admin/`: gerenciamento do catálogo.
+- `src/components/book/`: capas e cartões de e-books.
+- `src/components/reader/`: leitor de PDF.
+- `src/components/auth/`: telas de autenticação.
+- `src/lib/`: serviços, autenticação e integração Stripe.
+- `base44/entities/`: modelos de dados da aplicação.
 
-## Imagens e capas
+## Imagens e arquivos de livros
 
-Este snapshot contém os componentes e dados que controlam as capas. Não havia arquivos de imagem locais no diretório do projeto no momento da exportação; capas referenciadas por URLs externas continuam dependendo dessas fontes.
+O diretório exportado não contém imagens locais nem PDFs de e-books. As capas e arquivos que forem armazenados como URLs na Base44 continuam hospedados na origem configurada; este repositório contém o código que os utiliza. PDFs protegidos por direitos autorais não devem ser incluídos sem autorização.
 
-## Segurança e conteúdo
+## Publicação
 
-- Arquivos de ambiente, credenciais e artefatos locais não devem ser enviados ao repositório.
-- Não inclua PDFs comerciais ou livros protegidos por direitos autorais sem autorização.
-- Antes de publicar uma versão de produção, configure e teste autenticação, pagamentos, permissões e entrega dos arquivos.
-
-## Hospedagem
-
-O fluxo de publicação suportado pelo projeto é o da Base44:
+A publicação do app é feita pelo fluxo Base44:
 
 ```bash
 npx base44 deploy
 ```
 
-O repositório GitHub mantém o código-fonte e não substitui a configuração do ambiente Base44.
+Este repositório público mantém o código-fonte e não substitui a configuração do app e dos segredos no Base44/Stripe.
