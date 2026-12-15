@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// Stripe calls this URL directly, so it lives under the public-routes prefix and
-// proves itself with its signature. The server-only imports stay inside the handler.
+// Stripe calls this public endpoint directly. The signature is verified against
+// the raw request body before any event data is trusted.
 export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
   server: {
     handlers: {
@@ -11,16 +11,22 @@ export const Route = createFileRoute("/api/public-routes/stripe-webhook")({
         const event = await verifyStripeSignature({ request });
         if (!event) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
-        const session = event?.data?.object;
         if (
-          event?.type === "checkout.session.completed" ||
-          event?.type === "checkout.session.async_payment_succeeded"
+          event.type === "checkout.session.completed" ||
+          event.type === "checkout.session.async_payment_succeeded"
         ) {
+          const session = event.data?.object;
           try {
             const result = await grantPurchase(context.getBase44().asServiceRole, session);
-            console.log("stripe_webhook", event.type, session?.id, result.granted);
+            if (!result.granted && session?.payment_status === "paid") {
+              // Ask Stripe to retry if our local purchase record is not ready yet.
+              return Response.json({ error: "Purchase could not be reconciled yet" }, { status: 500 });
+            }
+            console.log("stripe_webhook_processed", event.type, session?.id, result.granted);
           } catch (error) {
-            console.error("stripe_webhook_error", session?.id, error?.message);
+            // A non-2xx response lets Stripe retry transient persistence failures.
+            console.error("stripe_webhook_processing_failed", event.id, error?.message);
+            return Response.json({ error: "Webhook processing failed" }, { status: 500 });
           }
         }
 
